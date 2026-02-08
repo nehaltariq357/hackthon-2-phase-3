@@ -2,6 +2,7 @@ from sqlmodel import Session, select
 from typing import List, Optional
 from fastapi import HTTPException, status
 from uuid import UUID
+import uuid
 from src.models.task import Task, TaskCreate, TaskUpdate
 from src.models.user import User
 from datetime import datetime
@@ -9,10 +10,10 @@ from datetime import datetime
 
 class TaskService:
     @classmethod
-    def create_task(cls, db_session: Session, task_create: TaskCreate, user_id: UUID) -> Task:
+    def create_task(cls, db_session: Session, task_create: TaskCreate, user_id: str) -> Task:
         # Create task with the provided user_id
         task_dict = task_create.dict()
-        db_task = Task(**task_dict, user_id=user_id)
+        db_task = Task(**task_dict, user_id=str(user_id))
         db_session.add(db_task)
         db_session.commit()
         db_session.refresh(db_task)
@@ -45,8 +46,8 @@ class TaskService:
         return tasks
 
     @classmethod
-    def get_task_by_id(cls, db_session: Session, task_id: UUID, user_id: UUID) -> Optional[Task]:
-        statement = select(Task).where(Task.id == task_id).where(Task.user_id == user_id)
+    def get_task_by_id(cls, db_session: Session, task_id: str, user_id: str) -> Optional[Task]:
+        statement = select(Task).where(Task.task_id == task_id).where(Task.user_id == user_id)
         task = db_session.exec(statement).first()
         if not task:
             raise HTTPException(

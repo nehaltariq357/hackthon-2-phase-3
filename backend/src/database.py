@@ -21,6 +21,8 @@ def get_session() -> Generator[Session, None, None]:
 def create_db_and_tables():
     from src.models.user import User
     from src.models.task import Task
+    from src.models.conversation import Conversation
+    from src.models.message import Message
     from sqlmodel import SQLModel
 
     SQLModel.metadata.create_all(engine)

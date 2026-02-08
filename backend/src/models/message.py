@@ -1,4 +1,5 @@
-from sqlmodel import SQLModel, Field
+from sqlmodel import SQLModel, Field, Column
+from sqlalchemy import JSON
 from typing import Optional, Dict, Any
 from datetime import datetime
 import uuid
@@ -14,7 +15,7 @@ class Message(SQLModel, table=True):
     content: str = Field(max_length=4000)
     timestamp: datetime = Field(default_factory=datetime.utcnow)
     message_type: str = Field(default="text")  # 'text', 'tool_call', 'tool_response', 'system'
-    tool_call_data: Optional[Dict[str, Any]] = Field(default=None, sa_column_kwargs={"server_default": "null"})
+    tool_call_data: Optional[Dict[str, Any]] = Field(default=None, sa_column=Column(JSON))
 
     def __init__(self, **kwargs):
         super().__init__(**kwargs)

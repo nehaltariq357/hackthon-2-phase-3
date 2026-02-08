@@ -1,17 +1,20 @@
 import React from 'react';
 import AuthForms from '../components/AuthForms';
+import styles from '../../styles/Auth.module.css';
 
 const Register = () => {
   const handleAuthSuccess = (authData) => {
-    // Redirect to dashboard on successful registration
-    window.location.href = '/dashboard';
+    // Redirect to chat page on successful registration
+    window.location.href = '/chat';
   };
 
   return (
-    <div className="register-page">
-      <div className="auth-wrapper">
-        <h1>Register for Todo App</h1>
-        <AuthForms onAuthSuccess={handleAuthSuccess} />
+    <div className={styles.registerPage}>
+      <div className={styles.authContainer}>
+        <div className={styles.authWrapper}>
+          <h1>Register for Task Assistant</h1>
+          <AuthForms onAuthSuccess={handleAuthSuccess} isLogin={false} />
+        </div>
       </div>
     </div>
   );

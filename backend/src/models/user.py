@@ -8,9 +8,11 @@ import uuid
 class User(SQLModel, table=True):
     __tablename__ = "users"
 
-    user_id: str = Field(default_factory=lambda: str(uuid.uuid4()), primary_key=True)
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()), primary_key=True, alias="user_id")
     email: str = Field(sa_column_kwargs={"unique": True})
-    username: str = Field(min_length=3, max_length=50)
+    username: Optional[str] = Field(default=None, min_length=3, max_length=50)
+    hashed_password: str = Field()
+    is_active: bool = Field(default=True)
     created_at: datetime = Field(default_factory=datetime.utcnow)
     last_login: Optional[datetime] = Field(default=None)
 
@@ -20,24 +22,31 @@ class User(SQLModel, table=True):
             raise ValueError('Invalid email format')
         return v
 
-    @validator('username')
-    def validate_username_length(cls, v):
-        if len(v) < 3 or len(v) > 50:
-            raise ValueError('Username must be between 3 and 50 characters')
-        return v
-
 
 class UserCreate(SQLModel):
     email: str
-    username: str
+    password: str
+    username: Optional[str] = None
+
+
+class UserLogin(SQLModel):
+    email: str
+    password: str
+
+
+class UserPublic(SQLModel):
+    id: str
+    email: str
+    is_active: bool
 
 
 class UserRead(SQLModel):
-    user_id: str
+    id: str
     email: str
-    username: str
+    username: Optional[str]
     created_at: datetime
     last_login: Optional[datetime]
+    is_active: bool
 
 
 class UserUpdate(SQLModel):

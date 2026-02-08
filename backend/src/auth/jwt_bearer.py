@@ -1,6 +1,6 @@
 from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
-from jose import jwt, JWTError
+import jwt
 from src.services.auth_service import AuthService
 from sqlmodel import Session
 from src.database import get_session
@@ -28,7 +28,7 @@ def get_current_user(
         user_id: str = payload.get("user_id")
         if user_id is None:
             raise credentials_exception
-    except JWTError:
+    except jwt.InvalidTokenError:
         raise credentials_exception
 
     # Get user from database

@@ -2,7 +2,7 @@ from datetime import datetime, timedelta
 from typing import Optional
 from sqlmodel import Session, select
 from passlib.context import CryptContext
-from jose import JWTError, jwt
+import jwt
 from fastapi import HTTPException, status
 from src.models.user import User, UserCreate, UserLogin
 
@@ -45,7 +45,7 @@ class AuthService:
             if user_id is None:
                 return None
             return {"user_id": user_id}
-        except JWTError:
+        except jwt.InvalidTokenError:
             return None
 
     @classmethod

@@ -8,7 +8,7 @@ class Task(SQLModel, table=True):
     __tablename__ = "tasks"
 
     task_id: str = Field(default_factory=lambda: str(uuid.uuid4()), primary_key=True)
-    user_id: str = Field(foreign_key="users.user_id")
+    user_id: str = Field(foreign_key="users.id")
     title: str
     description: Optional[str] = Field(default=None)
     status: str = Field(default="pending")  # 'pending' or 'completed'

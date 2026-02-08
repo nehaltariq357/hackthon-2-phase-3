@@ -9,6 +9,7 @@ load_dotenv()
 
 # Import API routers
 from src.api import auth, users, tasks
+from src.api.chat_routes import router as chat_router
 from src.database import create_db_and_tables
 
 @asynccontextmanager
@@ -33,6 +34,7 @@ app.add_middleware(
 app.include_router(auth.router, prefix="/auth", tags=["Authentication"])
 app.include_router(users.router, prefix="/users", tags=["Users"])
 app.include_router(tasks.router, prefix="/tasks", tags=["Tasks"])
+app.include_router(chat_router, prefix="", tags=["Chat"])
 
 @app.get("/")
 def read_root():
@@ -41,7 +43,26 @@ def read_root():
 
 @app.get("/health")
 def health_check():
-    return {"status": "healthy", "message": "Todo App API is running!"}
+    """Health check endpoint for monitoring and deployment"""
+    try:
+        # Test database connection
+        from src.database import engine
+        from sqlalchemy import text
+        with engine.connect() as conn:
+            conn.execute(text("SELECT 1"))
+
+        return {
+            "status": "healthy",
+            "message": "Todo App API is running!",
+            "database": "connected",
+            "version": "1.0.0"
+        }
+    except Exception as e:
+        return {
+            "status": "unhealthy",
+            "message": "Database connection failed",
+            "error": str(e)
+        }
 
 if __name__ == "__main__":
     import uvicorn

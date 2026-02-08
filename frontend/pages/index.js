@@ -1,20 +1,27 @@
+import { useEffect } from 'react';
 import { useRouter } from 'next/router';
 
 export default function Home() {
   const router = useRouter();
 
-  // Redirect to dashboard if logged in, otherwise to login
-  if (typeof window !== 'undefined') {
-    const token = localStorage.getItem('access_token');
+  useEffect(() => {
+    // Redirect to chat if logged in, otherwise to login
+    const token = localStorage.getItem('token') || localStorage.getItem('access_token');
     if (token) {
-      router.push('/dashboard');
+      router.push('/chat');
     } else {
       router.push('/login');
     }
-  }
+  }, [router]);
 
   return (
-    <div>
+    <div style={{
+      display: 'flex',
+      justifyContent: 'center',
+      alignItems: 'center',
+      height: '100vh',
+      fontFamily: 'sans-serif'
+    }}>
       <p>Redirecting...</p>
     </div>
   );
